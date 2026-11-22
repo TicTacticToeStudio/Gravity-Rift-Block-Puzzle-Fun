@@ -33,7 +33,6 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
   final GlobalKey _boardKey = GlobalKey();
 
   bool _isPaused = false;
-  bool _isShowingInterstitial = false;
 
   @override
   void initState() {
@@ -79,10 +78,10 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
     final bool canUseBonuses = (hasAnyFreeBonuses || hasAnyAdsLeft || gameState.isOutOfMoves) && !isHammerBlocking;
 
     bool hasFreeUndos = gameState.freeUndos > 0;
+    bool hasRescueUndos = gameState.isOutOfMoves && gameState.rescueUndos == 0;
     bool canWatchGameAd = gameState.adUndos < 1;
-    bool canWatchRescueAd = gameState.isOutOfMoves && gameState.rescueUndos == 0;
-    bool hasAdUndos = canWatchGameAd || canWatchRescueAd;
-    bool hasAnyUndosLeft = hasFreeUndos || hasAdUndos;
+    // Undo is available if: free undos > 0, OR in rescue with available rescue undo, OR (not in rescue AND ad is available)
+    bool hasAnyUndosLeft = hasFreeUndos || hasRescueUndos || (!gameState.isOutOfMoves && canWatchGameAd);
 
     bool hasUndoHistory = gameState.previousState != null && !gameState.isHammerActive && !gameState.isProcessing;
     final bool canUndo = hasUndoHistory && hasAnyUndosLeft;
@@ -247,7 +246,8 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
                             }
 
                             bool success = await ref.read(gameControllerProvider.notifier).undo();
-                            if (!success && hasAdUndos) {
+                            // Only show ad if not in rescue mode and free/rescue undos are unavailable
+                            if (!success && !gameState.isOutOfMoves && canWatchGameAd) {
                               ref.read(gameControllerProvider.notifier).startBonusProcessing();
                               bool earned = false;
                               RewardedAdManager.showAd(
@@ -308,7 +308,12 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
                                         '${gameState.freeUndos}',
                                         style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold),
                                       )
-                                          : hasAdUndos
+                                          : hasRescueUndos
+                                          ? Text(
+                                        '1',
+                                        style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold),
+                                      )
+                                          : (!gameState.isOutOfMoves && canWatchGameAd)
                                           ? Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
@@ -651,7 +656,7 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
                     ),
                   ),
 
-                if (gameState.isGameOver && !_isPaused && !_isShowingInterstitial)
+                if (gameState.isGameOver && !_isPaused)
                   Positioned.fill(
                     child: Container(
                       color: Colors.black.withValues(alpha: 0.85),
@@ -694,24 +699,18 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
                                       ref.read(hapticServiceProvider).trigger(AppHaptic.selection);
 
                                       final nextGameCount = gameState.gamesPlayed + 1;
-                                      // Show interstitial on game 3, 7, 10, 14... (roughly 1 in 3.5)
-                                      final bool showAd = (nextGameCount % 7 == 3) || (nextGameCount % 7 == 0);
+                                      // Show interstitial on every 3rd game (3, 6, 9, 12...)
+                                      final bool showAd = nextGameCount % 3 == 0;
 
                                       if (showAd) {
-                                        setState(() => _isShowingInterstitial = true);
-                                        Future.delayed(const Duration(seconds: 5), () {
-                                          if (!mounted) return;
-                                          InterstitialAdManager.showAd(
-                                            onAdDismissed: () {
-                                              if (mounted) setState(() => _isShowingInterstitial = false);
-                                              ref.read(gameControllerProvider.notifier).restartGame();
-                                            },
-                                            onAdFailed: () {
-                                              if (mounted) setState(() => _isShowingInterstitial = false);
-                                              ref.read(gameControllerProvider.notifier).restartGame();
-                                            },
-                                          );
-                                        });
+                                        InterstitialAdManager.showAd(
+                                          onAdDismissed: () {
+                                            ref.read(gameControllerProvider.notifier).restartGame();
+                                          },
+                                          onAdFailed: () {
+                                            ref.read(gameControllerProvider.notifier).restartGame();
+                                          },
+                                        );
                                       } else {
                                         ref.read(gameControllerProvider.notifier).restartGame();
                                       }
@@ -738,41 +737,6 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
                       ),
                     ),
                   ),
-
-                        if (_isShowingInterstitial)
-    Positioned.fill(
-    child: Container(
-    // Removing harsh black, using a calming cosmic gradient instead
-    decoration: BoxDecoration(
-    gradient: LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [
-    AppColors.background.withValues(alpha: 0.98),
-    AppColors.surface.withValues(alpha: 0.98),
-    ],
-    ),
-    ),
-    child: Center(
-    child: Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-    const CircularProgressIndicator(color: AppColors.primary),
-    const SizedBox(height: 24),
-    AutoText.singleLine(
-    l10n.takeABreak,
-    style: const TextStyle(
-    color: AppColors.textPrimary,
-    fontSize: 24,
-    fontWeight: FontWeight.bold,
-    letterSpacing: 1.5,
-    ),
-    ),
-    ],
-    ),
-    ),
-    ),
-    ),
               ],
             ),
           ),
