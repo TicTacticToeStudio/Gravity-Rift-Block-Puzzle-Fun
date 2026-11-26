@@ -19,10 +19,12 @@ class PowerUpsDialog extends ConsumerWidget {
 
     final messenger = ScaffoldMessenger.of(context);
     final adUnavailableMsg = l10n.adUnavailableBonus;
-    final noMovesFoundMsg = l10n.noMovesFound;
 
     final bool isRescue = gameState.isOutOfMoves;
     const Duration applyDelay = Duration(milliseconds: 500);
+
+    // Check if there's any valid move on the board
+    final bool hasValidMove = gameState.pieces.any((p) => gameState.board.canPlaceAnywhere(p));
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -172,51 +174,47 @@ class PowerUpsDialog extends ConsumerWidget {
                       );
                     },
                   ),
-                  _buildBonusCard(
-                    context, ref, notifier, gameState, l10n,
-                    type: PowerUpType.hint,
-                    title: l10n.bonusHint,
-                    icon: Icons.lightbulb_outline,
-                    color: Colors.greenAccent,
-                    onUse: () {
-                      notifier.startBonusProcessing();
-                      Navigator.pop(context);
-                      Future.delayed(applyDelay, () async {
-                        final bool found = await notifier.useHint();
-                        if (!found) {
-                          messenger.showSnackBar(
-                            SnackBar(content: Text(noMovesFoundMsg)),
-                          );
-                          notifier.cancelBonusProcessing();
-                        }
-                      });
-                    },
-                    onAd: () {
-                      notifier.startBonusProcessing();
-                      Navigator.pop(context);
-                      bool earned = false;
-                      RewardedAdManager.showAd(
-                        onUserEarnedReward: () => earned = true,
-                        onAdDismissed: () {
-                          if (earned) {
+                  // Only show the Hint card if there is at least one valid move
+                  if (hasValidMove)
+                    _buildBonusCard(
+                      context, ref, notifier, gameState, l10n,
+                      type: PowerUpType.hint,
+                      title: l10n.bonusHint,
+                      icon: Icons.lightbulb_outline,
+                      color: Colors.greenAccent,
+                      onUse: () {
+                        notifier.startBonusProcessing();
+                        Navigator.pop(context);
+                        Future.delayed(applyDelay, () async {
+                          await notifier.useHint();
+                        });
+                      },
+                      onAd: () {
+                        notifier.startBonusProcessing();
+                        Navigator.pop(context);
+                        bool earned = false;
+                        RewardedAdManager.showAd(
+                          onUserEarnedReward: () => earned = true,
+                          onAdDismissed: () {
+                            if (earned) {
+                              Future.delayed(const Duration(milliseconds: 500), () async {
+                                await notifier.onAdReward(PowerUpType.hint);
+                              });
+                            } else {
+                              notifier.cancelBonusProcessing();
+                            }
+                          },
+                          onAdFailed: () {
                             Future.delayed(const Duration(milliseconds: 500), () async {
                               await notifier.onAdReward(PowerUpType.hint);
+                              messenger.showSnackBar(
+                                SnackBar(content: Text(adUnavailableMsg)),
+                              );
                             });
-                          } else {
-                            notifier.cancelBonusProcessing();
-                          }
-                        },
-                        onAdFailed: () {
-                          Future.delayed(const Duration(milliseconds: 500), () async {
-                            await notifier.onAdReward(PowerUpType.hint);
-                            messenger.showSnackBar(
-                              SnackBar(content: Text(adUnavailableMsg)),
-                            );
-                          });
-                        },
-                      );
-                    },
-                  ),
+                          },
+                        );
+                      },
+                    ),
                 ],
               ),
               const SizedBox(height: AppConstants.paddingM),
@@ -246,53 +244,43 @@ class PowerUpsDialog extends ConsumerWidget {
       }) {
     int freeCount = 0;
     int adCount = 0;
-    int rescueCount = 0;
 
     if (type == PowerUpType.surprise) {
       freeCount = state.freeSurprises;
       adCount = state.adSurprises;
-      rescueCount = state.rescueSurprises;
     } else if (type == PowerUpType.hammer) {
       freeCount = state.freeHammers;
       adCount = state.adHammers;
-      rescueCount = state.rescueHammers;
     } else if (type == PowerUpType.shuffle) {
       freeCount = state.freeShuffles;
       adCount = state.adShuffles;
-      rescueCount = state.rescueShuffles;
     } else if (type == PowerUpType.hint) {
       freeCount = state.freeHints;
       adCount = state.adHints;
-      rescueCount = state.rescueHints;
     }
 
-    // Logic:
-    // 1. If free bonuses exist, use them.
-    // 2. If in rescue mode and rescue bonus not used, use it (shows USE (1)).
-    // 3. If not in rescue mode and ad limit not reached, show Ad button.
-    // 4. Otherwise, limit.
-    bool canUseFree = freeCount > 0;
-    bool canUseRescue = state.isOutOfMoves && rescueCount == 0;
-    bool canWatchAd = !state.isOutOfMoves && adCount < 1;
+    bool isRescue = state.isOutOfMoves;
 
-    bool hasValidMove = state.pieces.any((p) => state.board.canPlaceAnywhere(p));
-    final bool isHintDisabled = type == PowerUpType.hint && !hasValidMove && !canUseRescue;
+    // Calculate how many free bonuses the player is ALLOWED to use right now.
+    // In game: max 2 (leave at least 1 for rescue).
+    // In rescue: all that are left.
+    int usableFree = isRescue ? freeCount : (freeCount > 1 ? freeCount - 1 : 0);
+
+    bool canUseFree = usableFree > 0;
+    bool canWatchAd = adCount < 1;
 
     return SizedBox(
       width: 100,
       child: Column(
         children: [
-          Opacity(
-            opacity: isHintDisabled ? 0.35 : 1.0,
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-                border: Border.all(color: color.withValues(alpha: 0.5)),
-              ),
-              child: Icon(icon, color: color, size: 28),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+              border: Border.all(color: color.withValues(alpha: 0.5)),
             ),
+            child: Icon(icon, color: color, size: 28),
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -305,8 +293,8 @@ class PowerUpsDialog extends ConsumerWidget {
                   maxLines: 1,
                   softWrap: false,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: isHintDisabled ? AppColors.textSecondary.withValues(alpha: 0.5) : Colors.white,
+                  style: const TextStyle(
+                    color: Colors.white,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -320,16 +308,7 @@ class PowerUpsDialog extends ConsumerWidget {
             height: 32,
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: isHintDisabled
-                  ? Text(
-                l10n.limitLabel,
-                style: TextStyle(
-                  color: AppColors.textSecondary.withValues(alpha: 0.5),
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
-              )
-                  : canUseFree
+              child: canUseFree
                   ? ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: color, foregroundColor: Colors.black,
@@ -337,17 +316,7 @@ class PowerUpsDialog extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
                 onPressed: onUse,
-                child: Text(l10n.useBonus(freeCount), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-              )
-                  : canUseRescue
-                  ? ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.crystalAmber, foregroundColor: Colors.black,
-                  minimumSize: const Size(0, 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                ),
-                onPressed: onUse,
-                child: Text(l10n.useBonus(1), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                child: Text(l10n.useBonus(usableFree), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
               )
                   : canWatchAd
                   ? ElevatedButton.icon(

@@ -64,12 +64,6 @@ class GameState {
   final int adHints;
   final int adUndos;
 
-  final int rescueSurprises;
-  final int rescueHammers;
-  final int rescueShuffles;
-  final int rescueHints;
-  final int rescueUndos;
-
   final List<Offset> activeSurprises;
   final int lastSurprisePoints;
   final bool isHammerActive;
@@ -89,9 +83,8 @@ class GameState {
     this.isGameOver = false, this.isOutOfMoves = false, this.isProcessing = false, this.isBonusProcessing = false,
     this.clearingRows = const [], this.clearingCols = const [], this.clearingCellPoints = const {}, this.activePopups = const [], this.previousState,
 
-    this.freeSurprises = 2, this.freeHammers = 2, this.freeShuffles = 2, this.freeHints = 2, this.freeUndos = 3,
+    this.freeSurprises = 3, this.freeHammers = 3, this.freeShuffles = 3, this.freeHints = 3, this.freeUndos = 3,
     this.adSurprises = 0, this.adHammers = 0, this.adShuffles = 0, this.adHints = 0, this.adUndos = 0,
-    this.rescueSurprises = 0, this.rescueHammers = 0, this.rescueShuffles = 0, this.rescueHints = 0, this.rescueUndos = 0,
 
     this.activeSurprises = const [], this.lastSurprisePoints = 0, this.isHammerActive = false,
     this.turnId = 0, this.activeHammerMisses = const [], this.hintPieceId, this.hintX, this.hintY,
@@ -107,7 +100,6 @@ class GameState {
 
     int? freeSurprises, int? freeHammers, int? freeShuffles, int? freeHints, int? freeUndos,
     int? adSurprises, int? adHammers, int? adShuffles, int? adHints, int? adUndos,
-    int? rescueSurprises, int? rescueHammers, int? rescueShuffles, int? rescueHints, int? rescueUndos,
 
     List<Offset>? activeSurprises, int? lastSurprisePoints, bool? isHammerActive, int? turnId, List<HammerMiss>? activeHammerMisses,
     String? hintPieceId, int? hintX, int? hintY, bool clearHint = false,
@@ -129,8 +121,6 @@ class GameState {
       freeShuffles: freeShuffles ?? this.freeShuffles, freeHints: freeHints ?? this.freeHints, freeUndos: freeUndos ?? this.freeUndos,
       adSurprises: adSurprises ?? this.adSurprises, adHammers: adHammers ?? this.adHammers,
       adShuffles: adShuffles ?? this.adShuffles, adHints: adHints ?? this.adHints, adUndos: adUndos ?? this.adUndos,
-      rescueSurprises: rescueSurprises ?? this.rescueSurprises, rescueHammers: rescueHammers ?? this.rescueHammers,
-      rescueShuffles: rescueShuffles ?? this.rescueShuffles, rescueHints: rescueHints ?? this.rescueHints, rescueUndos: rescueUndos ?? this.rescueUndos,
 
       activeSurprises: activeSurprises ?? this.activeSurprises, lastSurprisePoints: lastSurprisePoints ?? this.lastSurprisePoints,
       isHammerActive: isHammerActive ?? this.isHammerActive, turnId: turnId ?? this.turnId,
@@ -149,7 +139,6 @@ class GameState {
       'score': score, 'board': board.toJson(), 'pieces': pieces.map((p) => p.toJson()).toList(),
       'freeSurprises': freeSurprises, 'freeHammers': freeHammers, 'freeShuffles': freeShuffles, 'freeHints': freeHints, 'freeUndos': freeUndos,
       'adSurprises': adSurprises, 'adHammers': adHammers, 'adShuffles': adShuffles, 'adHints': adHints, 'adUndos': adUndos,
-      'rescueSurprises': rescueSurprises, 'rescueHammers': rescueHammers, 'rescueShuffles': rescueShuffles, 'rescueHints': rescueHints, 'rescueUndos': rescueUndos,
       'gamesPlayed': gamesPlayed,
     };
   }
@@ -159,9 +148,8 @@ class GameState {
       runId: json['runId'] ?? DateTime.now().microsecondsSinceEpoch.toString(),
       score: json['score'], board: Board.fromJson(json['board']),
       pieces: (json['pieces'] as List).map((p) => Piece.fromJson(p)).toList(),
-      freeSurprises: json['freeSurprises'] ?? 2, freeHammers: json['freeHammers'] ?? 2, freeShuffles: json['freeShuffles'] ?? 2, freeHints: json['freeHints'] ?? 2, freeUndos: json['freeUndos'] ?? 3,
+      freeSurprises: json['freeSurprises'] ?? 3, freeHammers: json['freeHammers'] ?? 3, freeShuffles: json['freeShuffles'] ?? 3, freeHints: json['freeHints'] ?? 3, freeUndos: json['freeUndos'] ?? 3,
       adSurprises: json['adSurprises'] ?? 0, adHammers: json['adHammers'] ?? 0, adShuffles: json['adShuffles'] ?? 0, adHints: json['adHints'] ?? 0, adUndos: json['adUndos'] ?? 0,
-      rescueSurprises: json['rescueSurprises'] ?? 0, rescueHammers: json['rescueHammers'] ?? 0, rescueShuffles: json['rescueShuffles'] ?? 0, rescueHints: json['rescueHints'] ?? 0, rescueUndos: json['rescueUndos'] ?? 0,
       isProcessing: false, isGameOver: false, isOutOfMoves: false, isHammerActive: false, pulseGift: false,
       gamesPlayed: json['gamesPlayed'] ?? 0,
     );
@@ -371,25 +359,18 @@ class GameController extends AutoDisposeNotifier<GameState> {
   Future<bool> undo({bool fromAd = false}) async {
     if (state.isProcessing || state.previousState == null || state.isHammerActive) return true;
 
-    bool canUseFree = state.freeUndos > 0;
-    bool canUseRescue = state.isOutOfMoves && state.rescueUndos == 0;
+    bool canUseFree = state.isOutOfMoves ? state.freeUndos > 0 : state.freeUndos > 1;
     bool canUseAd = state.adUndos < 1;
 
     int newFree = state.freeUndos;
-    int newGameAd = state.adUndos;
-    int newRescue = state.rescueUndos;
+    int newAd = state.adUndos;
 
     if (fromAd) {
-      if (canUseAd) newGameAd = 1;
+      if (canUseAd) newAd++;
       else return false;
     } else {
-      if (canUseFree) {
-        newFree--;
-      } else if (canUseRescue) {
-        newRescue = 1;
-      } else {
-        return false;
-      }
+      if (canUseFree) newFree--;
+      else return false;
     }
 
     ref.read(audioServiceProvider).play(AppSound.click);
@@ -402,7 +383,7 @@ class GameController extends AutoDisposeNotifier<GameState> {
       restoredState = restoredState.copyWith(score: restoredState.score + pointsToKeep);
     }
 
-    restoredState = restoredState.copyWith(freeUndos: newFree, adUndos: newGameAd, rescueUndos: newRescue);
+    restoredState = restoredState.copyWith(freeUndos: newFree, adUndos: newAd);
 
     state = restoredState.copyWith(clearHint: true, pulseGift: false, isOutOfMoves: false);
 
@@ -430,18 +411,17 @@ class GameController extends AutoDisposeNotifier<GameState> {
   Future<void> useSurprise() async {
     if (state.isProcessing || state.isGameOver) return;
 
+    bool canUseFree = state.isOutOfMoves ? state.freeSurprises > 0 : state.freeSurprises > 1;
+    bool canWatchAd = state.adSurprises < 1;
+
     bool canUse = false;
     int newFree = state.freeSurprises;
     int newAd = state.adSurprises;
-    int newRescue = state.rescueSurprises;
 
-    if (state.freeSurprises > 0) {
+    if (canUseFree) {
       newFree--;
       canUse = true;
-    } else if (state.isOutOfMoves && state.rescueSurprises == 0) {
-      newRescue = 1;
-      canUse = true;
-    } else if (state.adSurprises < 1) {
+    } else if (canWatchAd) {
       newAd++;
       canUse = true;
     }
@@ -456,7 +436,7 @@ class GameController extends AutoDisposeNotifier<GameState> {
     final newPieces = List<Piece>.from(state.pieces)..insert(0, surprisePiece);
 
     state = state.copyWith(
-      pieces: newPieces, freeSurprises: newFree, adSurprises: newAd, rescueSurprises: newRescue,
+      pieces: newPieces, freeSurprises: newFree, adSurprises: newAd,
       isOutOfMoves: false, isProcessing: false, isHammerActive: false, clearHint: true, pulseGift: false,
     );
 
@@ -466,12 +446,10 @@ class GameController extends AutoDisposeNotifier<GameState> {
   void toggleHammerMode() {
     if (state.isProcessing || state.isGameOver || state.isHammerActive) return;
 
-    bool canUse = false;
-    if (state.freeHammers > 0) canUse = true;
-    else if (state.isOutOfMoves && state.rescueHammers == 0) canUse = true;
-    else if (state.adHammers < 1) canUse = true;
+    bool canUseFree = state.isOutOfMoves ? state.freeHammers > 0 : state.freeHammers > 1;
+    bool canWatchAd = state.adHammers < 1;
 
-    if (!canUse) return;
+    if (!canUseFree && !canWatchAd) return;
 
     ref.read(audioServiceProvider).play(AppSound.bonus);
     ref.read(hapticServiceProvider).trigger(AppHaptic.light);
@@ -505,14 +483,15 @@ class GameController extends AutoDisposeNotifier<GameState> {
     ref.read(audioServiceProvider).play(AppSound.place);
     ref.read(hapticServiceProvider).trigger(AppHaptic.medium);
 
+    bool canUseFree = state.isOutOfMoves ? state.freeHammers > 0 : state.freeHammers > 1;
+    bool canWatchAd = state.adHammers < 1;
+
     int newFree = state.freeHammers;
     int newAd = state.adHammers;
-    int newRescue = state.rescueHammers;
     bool sourceFound = false;
 
-    if (state.freeHammers > 0) { newFree--; sourceFound = true; }
-    else if (state.isOutOfMoves && state.rescueHammers == 0) { newRescue = 1; sourceFound = true; }
-    else if (state.adHammers < 1) { newAd++; sourceFound = true; }
+    if (canUseFree) { newFree--; sourceFound = true; }
+    else if (canWatchAd) { newAd++; sourceFound = true; }
 
     if (!sourceFound) {
       state = state.copyWith(
@@ -531,7 +510,6 @@ class GameController extends AutoDisposeNotifier<GameState> {
       board: state.board.copy(), pieces: List.from(state.pieces), score: state.score,
       freeSurprises: state.freeSurprises, freeHammers: state.freeHammers, freeShuffles: state.freeShuffles, freeHints: state.freeHints, freeUndos: state.freeUndos,
       adSurprises: state.adSurprises, adHammers: state.adHammers, adShuffles: state.adShuffles, adHints: state.adHints, adUndos: state.adUndos,
-      rescueSurprises: state.rescueSurprises, rescueHammers: state.rescueHammers, rescueShuffles: state.rescueShuffles, rescueHints: state.rescueHints, rescueUndos: state.rescueUndos,
       lastSurprisePoints: 0,
       gamesPlayed: state.gamesPlayed,
     );
@@ -546,7 +524,6 @@ class GameController extends AutoDisposeNotifier<GameState> {
       board: newBoard,
       freeHammers: newFree,
       adHammers: newAd,
-      rescueHammers: newRescue,
       isOutOfMoves: false,
       isHammerActive: false,
       isProcessing: false,
@@ -563,14 +540,15 @@ class GameController extends AutoDisposeNotifier<GameState> {
   Future<void> useNewBlocks() async {
     if (state.isProcessing || state.isGameOver) return;
 
+    bool canUseFree = state.isOutOfMoves ? state.freeShuffles > 0 : state.freeShuffles > 1;
+    bool canWatchAd = state.adShuffles < 1;
+
     bool canUse = false;
     int newFree = state.freeShuffles;
     int newAd = state.adShuffles;
-    int newRescue = state.rescueShuffles;
 
-    if (state.freeShuffles > 0) { newFree--; canUse = true; }
-    else if (state.isOutOfMoves && state.rescueShuffles == 0) { newRescue = 1; canUse = true; }
-    else if (state.adShuffles < 1) { newAd++; canUse = true; }
+    if (canUseFree) { newFree--; canUse = true; }
+    else if (canWatchAd) { newAd++; canUse = true; }
 
     if (!canUse) return;
 
@@ -584,7 +562,6 @@ class GameController extends AutoDisposeNotifier<GameState> {
       board: state.board.copy(), pieces: List.from(state.pieces), score: state.score,
       freeSurprises: state.freeSurprises, freeHammers: state.freeHammers, freeShuffles: state.freeShuffles, freeHints: state.freeHints, freeUndos: state.freeUndos,
       adSurprises: state.adSurprises, adHammers: state.adHammers, adShuffles: state.adShuffles, adHints: state.adHints, adUndos: state.adUndos,
-      rescueSurprises: state.rescueSurprises, rescueHammers: state.rescueHammers, rescueShuffles: state.rescueShuffles, rescueHints: state.rescueHints, rescueUndos: state.rescueUndos,
       gamesPlayed: state.gamesPlayed,
     );
 
@@ -598,7 +575,7 @@ class GameController extends AutoDisposeNotifier<GameState> {
     }
 
     state = state.copyWith(
-      pieces: newPieces, freeShuffles: newFree, adShuffles: newAd, rescueShuffles: newRescue,
+      pieces: newPieces, freeShuffles: newFree, adShuffles: newAd,
       isOutOfMoves: false, isProcessing: false, isHammerActive: false,
       previousState: currentSnapshot, clearPreviousState: false, clearHint: true, pulseGift: false,
     );
@@ -609,14 +586,18 @@ class GameController extends AutoDisposeNotifier<GameState> {
   Future<bool> useHint() async {
     if (state.isProcessing || state.isGameOver) return false;
 
+    bool hasValidMove = state.pieces.any((p) => state.board.canPlaceAnywhere(p));
+    if (!hasValidMove) return false;
+
+    bool canUseFree = state.isOutOfMoves ? state.freeHints > 0 : state.freeHints > 1;
+    bool canWatchAd = state.adHints < 1;
+
     bool canUse = false;
     int newFree = state.freeHints;
     int newAd = state.adHints;
-    int newRescue = state.rescueHints;
 
-    if (state.freeHints > 0) { newFree--; canUse = true; }
-    else if (state.isOutOfMoves && state.rescueHints == 0) { newRescue = 1; canUse = true; }
-    else if (state.adHints < 1) { newAd++; canUse = true; }
+    if (canUseFree) { newFree--; canUse = true; }
+    else if (canWatchAd) { newAd++; canUse = true; }
 
     if (!canUse) return false;
 
@@ -645,7 +626,7 @@ class GameController extends AutoDisposeNotifier<GameState> {
       final bool wasInRescue = state.isOutOfMoves;
 
       state = state.copyWith(
-        freeHints: newFree, adHints: newAd, rescueHints: newRescue,
+        freeHints: newFree, adHints: newAd,
         hintPieceId: bestPiece.id, hintX: bestX, hintY: bestY, isOutOfMoves: false, pulseGift: false,
       );
 
@@ -715,7 +696,6 @@ class GameController extends AutoDisposeNotifier<GameState> {
         board: state.board.copy(), pieces: snapshotPieces, score: state.score,
         freeSurprises: state.freeSurprises, freeHammers: state.freeHammers, freeShuffles: state.freeShuffles, freeHints: state.freeHints, freeUndos: state.freeUndos,
         adSurprises: state.adSurprises, adHammers: state.adHammers, adShuffles: state.adShuffles, adHints: state.adHints, adUndos: state.adUndos,
-        rescueSurprises: state.rescueSurprises, rescueHammers: state.rescueHammers, rescueShuffles: state.rescueShuffles, rescueHints: state.rescueHints, rescueUndos: state.rescueUndos,
         lastSurprisePoints: 0,
         gamesPlayed: state.gamesPlayed,
       );
@@ -884,10 +864,22 @@ class GameController extends AutoDisposeNotifier<GameState> {
     for (var p in pieces) { if (board.canPlaceAnywhere(p)) { noMovesLeft = false; break; } }
 
     if (noMovesLeft) {
-      // Always show the rescue screen when there are no moves left.
-      // The player will have the option to use free/in-game bonuses,
-      // or receive rescue bonuses if they run out.
-      state = state.copyWith(isOutOfMoves: true, isGameOver: false, pulseGift: false);
+      final bool canUseUndo = state.previousState != null && (state.freeUndos > 0 || state.adUndos < 1);
+      final bool canUseAnyBonus =
+          (state.freeSurprises > 0 || state.adSurprises < 1) ||
+              (state.freeHammers > 0 || state.adHammers < 1) ||
+              (state.freeShuffles > 0 || state.adShuffles < 1) ||
+              canUseUndo;
+
+      if (canUseAnyBonus) {
+        state = state.copyWith(isOutOfMoves: true, isGameOver: false, pulseGift: false);
+      } else {
+        ref.read(audioServiceProvider).play(AppSound.gameOver);
+        ref.read(hapticServiceProvider).trigger(AppHaptic.vibrate);
+        state = state.copyWith(isGameOver: true, isOutOfMoves: false, pulseGift: false);
+        HighScoreService.saveScore(state.score, state.runId);
+        SaveGameService.clearSave();
+      }
     } else {
       state = state.copyWith(isOutOfMoves: false, isGameOver: false, pulseGift: false);
     }

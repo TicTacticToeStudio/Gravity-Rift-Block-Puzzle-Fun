@@ -111,10 +111,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openBonuses => 'OPEN BONUSES';
 
   @override
-  String get endSession => 'END SESSION';
+  String get endSession => 'ВЫЙТИ ИЗ ИГРЫ';
 
   @override
-  String get sessionEnded => 'Your session has ended.';
+  String get sessionEnded =>
+      'Больше нет места для блоков или оставшихся бонусов';
 
   @override
   String get startNewGame => 'START NEW GAME';
@@ -207,7 +208,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adUnavailableBonus => 'Ad unavailable. Here is your bonus!';
 
   @override
-  String get noMovesFound => 'No moves found! Use another bonus.';
+  String get noMovesFound => 'No available moves left!';
 
   @override
   String get perfectClear => 'PERFECT CLEAR!';

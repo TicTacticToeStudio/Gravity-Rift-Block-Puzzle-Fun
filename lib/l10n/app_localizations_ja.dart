@@ -110,10 +110,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get openBonuses => 'ボーナスを開く';
 
   @override
-  String get endSession => 'セッションを終了';
+  String get endSession => 'ゲームを終了';
 
   @override
-  String get sessionEnded => 'セッションが終了しました。';
+  String get sessionEnded => 'ブロックや残りのボーナスを置くスペースがありません';
 
   @override
   String get startNewGame => '新しいゲームを開始';
@@ -204,7 +204,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get adUnavailableBonus => '広告は利用できません。こちらがボーナスです！';
 
   @override
-  String get noMovesFound => '次の手が見つかりません！別のボーナスを使ってください。';
+  String get noMovesFound => 'これ以上動かせる手がありません！';
 
   @override
   String get perfectClear => 'パーフェクトクリア！';

@@ -111,10 +111,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get openBonuses => 'ОТКРЫТЬ БОНУСЫ';
 
   @override
-  String get endSession => 'ЗАВЕРШИТЬ СЕССИЮ';
+  String get endSession => 'ВЫЙТИ ИЗ ИГРЫ';
 
   @override
-  String get sessionEnded => 'Ваша сессия завершена.';
+  String get sessionEnded =>
+      'Больше нет места для блоков или оставшихся бонусов';
 
   @override
   String get startNewGame => 'НАЧАТЬ НОВУЮ ИГРУ';
@@ -207,7 +208,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get adUnavailableBonus => 'Реклама недоступна. Вот ваш бонус!';
 
   @override
-  String get noMovesFound => 'Ходов не найдено! Используйте другой бонус.';
+  String get noMovesFound => 'Больше нет доступных ходов!';
 
   @override
   String get perfectClear => 'ИДЕАЛЬНАЯ ОЧИСТКА!';

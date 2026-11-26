@@ -112,10 +112,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openBonuses => 'OUVRIR LES BONUS';
 
   @override
-  String get endSession => 'TERMINER LA SESSION';
+  String get endSession => 'QUITTER LE JEU';
 
   @override
-  String get sessionEnded => 'Votre session est terminée.';
+  String get sessionEnded =>
+      'Plus de place pour les blocs ou les bonus restants';
 
   @override
   String get startNewGame => 'COMMENCER UNE NOUVELLE PARTIE';
@@ -211,7 +212,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Publicité indisponible. Voici votre bonus !';
 
   @override
-  String get noMovesFound => 'Aucun coup trouvé ! Utilisez un autre bonus.';
+  String get noMovesFound => 'Plus aucun coup disponible !';
 
   @override
   String get perfectClear => 'PARFAITEMENT TERMINÉ !';

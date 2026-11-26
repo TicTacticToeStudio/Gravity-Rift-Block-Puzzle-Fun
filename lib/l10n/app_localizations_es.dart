@@ -113,10 +113,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openBonuses => 'ABRIR BONIFICACIONES';
 
   @override
-  String get endSession => 'FINALIZAR SESIÓN';
+  String get endSession => 'SALIR DEL JUEGO';
 
   @override
-  String get sessionEnded => 'Tu sesión ha finalizado.';
+  String get sessionEnded => 'No queda espacio para bloques ni bonificaciones';
 
   @override
   String get startNewGame => 'EMPEZAR NUEVA PARTIDA';
@@ -211,8 +211,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Anuncio no disponible. ¡Aquí tienes tu bonificación!';
 
   @override
-  String get noMovesFound =>
-      '¡No se han encontrado movimientos! Usa otra bonificación.';
+  String get noMovesFound => '¡No quedan movimientos disponibles!';
 
   @override
   String get perfectClear => '¡PURGA PERFECTA!';

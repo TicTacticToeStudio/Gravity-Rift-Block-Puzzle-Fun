@@ -110,10 +110,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openBonuses => '打开奖励';
 
   @override
-  String get endSession => '结束本局';
+  String get endSession => '退出游戏';
 
   @override
-  String get sessionEnded => '您的本局已结束。';
+  String get sessionEnded => '没有更多空间放置方块或剩余奖励了';
 
   @override
   String get startNewGame => '开始新游戏';
@@ -204,7 +204,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get adUnavailableBonus => '广告不可用。这是你的奖励！';
 
   @override
-  String get noMovesFound => '未找到可操作步数！请使用其他奖励。';
+  String get noMovesFound => '没有可用的移动了！';
 
   @override
   String get perfectClear => '完美通关！';

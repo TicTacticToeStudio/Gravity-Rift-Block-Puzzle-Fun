@@ -319,13 +319,13 @@ abstract class AppLocalizations {
   /// No description provided for @endSession.
   ///
   /// In en, this message translates to:
-  /// **'END SESSION'**
+  /// **'ВЫЙТИ ИЗ ИГРЫ'**
   String get endSession;
 
   /// No description provided for @sessionEnded.
   ///
   /// In en, this message translates to:
-  /// **'Your session has ended.'**
+  /// **'Больше нет места для блоков или оставшихся бонусов'**
   String get sessionEnded;
 
   /// No description provided for @startNewGame.
@@ -499,7 +499,7 @@ abstract class AppLocalizations {
   /// No description provided for @noMovesFound.
   ///
   /// In en, this message translates to:
-  /// **'No moves found! Use another bonus.'**
+  /// **'No available moves left!'**
   String get noMovesFound;
 
   /// No description provided for @perfectClear.

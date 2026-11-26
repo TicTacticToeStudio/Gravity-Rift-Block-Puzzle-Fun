@@ -111,10 +111,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get openBonuses => 'बोनस खोलें';
 
   @override
-  String get endSession => 'सत्र समाप्त करें';
+  String get endSession => 'गेम छोड़ें';
 
   @override
-  String get sessionEnded => 'आपका सत्र समाप्त हो गया है।';
+  String get sessionEnded => 'ब्लॉक या बचे हुए बोनस के लिए और जगह नहीं है';
 
   @override
   String get startNewGame => 'नई गेम शुरू करें';
@@ -208,7 +208,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'विज्ञापन उपलब्ध नहीं है। यहाँ आपका बोनस है!';
 
   @override
-  String get noMovesFound => 'कोई चाल नहीं मिली! कोई दूसरा बोनस इस्तेमाल करें।';
+  String get noMovesFound => 'अब कोई चाल उपलब्ध नहीं है!';
 
   @override
   String get perfectClear => 'परफेक्ट क्लियर!';

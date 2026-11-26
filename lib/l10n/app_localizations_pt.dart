@@ -113,10 +113,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get openBonuses => 'ABRIR BÓNUS';
 
   @override
-  String get endSession => 'TERMINAR SESSÃO';
+  String get endSession => 'SAIR DO JOGO';
 
   @override
-  String get sessionEnded => 'A tua sessão terminou.';
+  String get sessionEnded =>
+      'Não há mais espaço para blocos ou bônus restantes';
 
   @override
   String get startNewGame => 'INICIAR NOVO JOGO';
@@ -211,7 +212,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Anúncio indisponível. Aqui está o teu bónus!';
 
   @override
-  String get noMovesFound => 'Não foram encontradas jogadas! Usa outro bónus.';
+  String get noMovesFound => 'Não há mais movimentos disponíveis!';
 
   @override
   String get perfectClear => 'JOGO PERFEITO!';

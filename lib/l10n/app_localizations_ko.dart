@@ -110,10 +110,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get openBonuses => '보너스 열기';
 
   @override
-  String get endSession => '세션 종료';
+  String get endSession => '게임 종료';
 
   @override
-  String get sessionEnded => '세션이 종료되었습니다.';
+  String get sessionEnded => '블록이나 남은 보너스를 놓을 공간이 더 이상 없습니다';
 
   @override
   String get startNewGame => '새로운 게임 시작';
@@ -204,7 +204,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get adUnavailableBonus => '광고를 이용할 수 없습니다. 보너스를 드립니다!';
 
   @override
-  String get noMovesFound => '이동할 수 있는 방법이 없습니다! 다른 보너스를 사용하세요.';
+  String get noMovesFound => '더 이상 가능한 이동이 없습니다!';
 
   @override
   String get perfectClear => '완벽 클리어!';

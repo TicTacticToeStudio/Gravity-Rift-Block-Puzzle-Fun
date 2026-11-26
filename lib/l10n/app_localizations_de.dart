@@ -113,10 +113,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get openBonuses => 'BONUSSE ÖFFNEN';
 
   @override
-  String get endSession => 'SITZUNG BEENDEN';
+  String get endSession => 'SPIEL VERLASSEN';
 
   @override
-  String get sessionEnded => 'Deine Sitzung ist beendet.';
+  String get sessionEnded =>
+      'Kein Platz mehr für Blöcke oder übrig gebliebene Boni';
 
   @override
   String get startNewGame => 'NEUES SPIEL STARTEN';
@@ -211,8 +212,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Werbung nicht verfügbar. Hier ist dein Bonus!';
 
   @override
-  String get noMovesFound =>
-      'Keine Züge gefunden! Verwende einen anderen Bonus.';
+  String get noMovesFound => 'Keine verfügbaren Züge mehr!';
 
   @override
   String get perfectClear => 'PERFEKT GELÖST!';

@@ -113,10 +113,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get openBonuses => 'BUKA BONUS';
 
   @override
-  String get endSession => 'AKHIRI SESI';
+  String get endSession => 'KELUAR DARI GAME';
 
   @override
-  String get sessionEnded => 'Sesi Anda telah berakhir.';
+  String get sessionEnded =>
+      'Tidak ada ruang lagi untuk balok atau bonus tersisa';
 
   @override
   String get startNewGame => 'MULAI PERMAINAN BARU';
@@ -209,7 +210,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get adUnavailableBonus => 'Iklan tidak tersedia. Ini bonusmu!';
 
   @override
-  String get noMovesFound => 'Tidak ditemukan langkah! Gunakan bonus lain.';
+  String get noMovesFound => 'Tidak ada langkah tersisa!';
 
   @override
   String get perfectClear => 'SELESAI SEMPURNA!';

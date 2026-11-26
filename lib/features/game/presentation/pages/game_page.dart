@@ -72,16 +72,27 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
     final l10n = AppLocalizations.of(context);
 
     final bool isHammerBlocking = gameState.isHammerActive;
+    final bool isOutOfMoves = gameState.isOutOfMoves;
 
-    final bool hasAnyFreeBonuses = gameState.freeSurprises > 0 || gameState.freeHammers > 0 || gameState.freeShuffles > 0 || gameState.freeHints > 0;
-    final bool hasAnyAdsLeft = gameState.adSurprises < 1 || gameState.adHammers < 1 || gameState.adShuffles < 1 || gameState.adHints < 1;
-    final bool canUseBonuses = (hasAnyFreeBonuses || hasAnyAdsLeft || gameState.isOutOfMoves) && !isHammerBlocking;
+    // Check if there's any valid move on the board
+    final bool hasValidMove = gameState.pieces.any((p) => gameState.board.canPlaceAnywhere(p));
 
-    bool hasFreeUndos = gameState.freeUndos > 0;
-    bool hasRescueUndos = gameState.isOutOfMoves && gameState.rescueUndos == 0;
-    bool canWatchGameAd = gameState.adUndos < 1;
-    // Undo is available if: free undos > 0, OR in rescue with available rescue undo, OR (not in rescue AND ad is available)
-    bool hasAnyUndosLeft = hasFreeUndos || hasRescueUndos || (!gameState.isOutOfMoves && canWatchGameAd);
+    // Calculate usable bonuses for the UI (in game we can use up to 2, leaving 1 for rescue)
+    int usableSurprises = isOutOfMoves ? gameState.freeSurprises : max(0, gameState.freeSurprises - 1);
+    int usableHammers = isOutOfMoves ? gameState.freeHammers : max(0, gameState.freeHammers - 1);
+    int usableShuffles = isOutOfMoves ? gameState.freeShuffles : max(0, gameState.freeShuffles - 1);
+    int usableHints = isOutOfMoves ? gameState.freeHints : max(0, gameState.freeHints - 1);
+
+    final bool hasUsableFreeBonuses = usableSurprises > 0 || usableHammers > 0 || usableShuffles > 0 || (usableHints > 0 && hasValidMove);
+    final bool hasUsableAds = gameState.adSurprises < 1 || gameState.adHammers < 1 || gameState.adShuffles < 1 || (gameState.adHints < 1 && hasValidMove);
+
+    final bool canUseBonuses = (hasUsableFreeBonuses || hasUsableAds || isOutOfMoves) && !isHammerBlocking;
+
+    // Calculate usable undos for the UI
+    int usableFreeUndos = isOutOfMoves ? gameState.freeUndos : max(0, gameState.freeUndos - 1);
+    bool canUndoFree = usableFreeUndos > 0;
+    bool canUndoAd = gameState.adUndos < 1;
+    bool hasAnyUndosLeft = canUndoFree || canUndoAd;
 
     bool hasUndoHistory = gameState.previousState != null && !gameState.isHammerActive && !gameState.isProcessing;
     final bool canUndo = hasUndoHistory && hasAnyUndosLeft;
@@ -246,8 +257,7 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
                             }
 
                             bool success = await ref.read(gameControllerProvider.notifier).undo();
-                            // Only show ad if not in rescue mode and free/rescue undos are unavailable
-                            if (!success && !gameState.isOutOfMoves && canWatchGameAd) {
+                            if (!success && canUndoAd) {
                               ref.read(gameControllerProvider.notifier).startBonusProcessing();
                               bool earned = false;
                               RewardedAdManager.showAd(
@@ -303,17 +313,12 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
                                     ),
                                     child: FittedBox(
                                       fit: BoxFit.scaleDown,
-                                      child: hasFreeUndos
+                                      child: canUndoFree
                                           ? Text(
-                                        '${gameState.freeUndos}',
+                                        '$usableFreeUndos',
                                         style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold),
                                       )
-                                          : hasRescueUndos
-                                          ? Text(
-                                        '1',
-                                        style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold),
-                                      )
-                                          : (!gameState.isOutOfMoves && canWatchGameAd)
+                                          : canUndoAd
                                           ? Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
@@ -491,7 +496,7 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
                   ],
                 ),
 
-                if (gameState.isOutOfMoves && !gameState.isBonusProcessing && !gameState.pulseGift && !_isPaused && !gameState.isHammerActive)
+                if (isOutOfMoves && !gameState.isBonusProcessing && !gameState.pulseGift && !_isPaused && !gameState.isHammerActive)
                   Positioned.fill(
                     child: Container(
                       color: Colors.black.withValues(alpha: 0.85),
@@ -676,8 +681,9 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
                                     style: const TextStyle(color: AppColors.primary, fontSize: 36, fontWeight: FontWeight.bold, letterSpacing: 2),
                                   ),
                                   const SizedBox(height: AppConstants.paddingS),
-                                  AutoText.singleLine(
+                                  AutoText.multiline(
                                     l10n.sessionEnded,
+                                    textAlign: TextAlign.center,
                                     style: const TextStyle(color: AppColors.textSecondary, fontSize: 20, fontWeight: FontWeight.w500),
                                   ),
                                   const SizedBox(height: AppConstants.paddingL),
