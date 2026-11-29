@@ -5,8 +5,11 @@ class RewardedAdManager {
   static RewardedAd? _rewardedAd;
   static bool _isLoading = false;
 
-  static void initialize() {
-    MobileAds.instance.initialize();
+  // Initializes the Mobile Ads SDK and preloads the first rewarded ad.
+  // Must be awaited in main() so that any ad loaded afterwards is guaranteed
+  // to have a fully initialized SDK behind it.
+  static Future<void> initialize() async {
+    await MobileAds.instance.initialize();
     loadAd();
   }
 
@@ -15,7 +18,8 @@ class RewardedAdManager {
     _isLoading = true;
 
     RewardedAd.load(
-      // Official Google Test Ad Unit ID for Android Rewarded Ads
+      // Official Google Test Ad Unit ID for Android Rewarded Ads.
+      // TODO: replace with the production ad unit ID before publishing.
       adUnitId: 'ca-app-pub-3940256099942544/5224354917',
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
@@ -34,13 +38,13 @@ class RewardedAdManager {
   static void showAd({
     required VoidCallback onUserEarnedReward,
     required VoidCallback onAdDismissed,
-    required VoidCallback onAdFailed, // NEW: Callback for network errors
+    required VoidCallback onAdFailed,
   }) {
-    // If the ad didn't load in time, trigger the failure callback
+    // If the ad did not load in time, trigger the failure callback.
     if (_rewardedAd == null) {
       debugPrint('RewardedAd is not ready yet. Triggering fallback.');
       onAdFailed();
-      loadAd(); // Try to load again in background
+      loadAd(); // Try to load again in background.
       return;
     }
 
@@ -55,7 +59,7 @@ class RewardedAdManager {
         ad.dispose();
         _rewardedAd = null;
         loadAd();
-        onAdFailed(); // Trigger fallback if showing fails
+        onAdFailed(); // Trigger fallback if showing fails.
       },
     );
 

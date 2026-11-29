@@ -47,7 +47,8 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
       });
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(gameControllerProvider.notifier).startNewGame();
+        // The very first game must NOT advance the interstitial counter.
+        ref.read(gameControllerProvider.notifier).startNewGame(countAsNewGame: false);
       });
     }
   }
@@ -594,8 +595,27 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
                                     onPressed: () {
                                       ref.read(audioServiceProvider).play(AppSound.click);
                                       ref.read(hapticServiceProvider).trigger(AppHaptic.selection);
-                                      ref.read(gameControllerProvider.notifier).startNewGame();
+
+                                      // Close the pause overlay before starting the new game.
                                       setState(() => _isPaused = false);
+
+                                      // Same interstitial rule as the Game Over screen:
+                                      // show before the 3rd, 6th, 9th, ... new game.
+                                      final nextGameCount = gameState.gamesPlayed + 1;
+                                      final bool showAd = nextGameCount % 3 == 2;
+
+                                      if (showAd) {
+                                        InterstitialAdManager.showAd(
+                                          onAdDismissed: () {
+                                            ref.read(gameControllerProvider.notifier).startNewGame();
+                                          },
+                                          onAdFailed: () {
+                                            ref.read(gameControllerProvider.notifier).startNewGame();
+                                          },
+                                        );
+                                      } else {
+                                        ref.read(gameControllerProvider.notifier).startNewGame();
+                                      }
                                     },
                                     child: AutoText.singleLine(l10n.newGame, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                                   ),
@@ -705,8 +725,8 @@ class _GamePageState extends ConsumerState<GamePage> with WidgetsBindingObserver
                                       ref.read(hapticServiceProvider).trigger(AppHaptic.selection);
 
                                       final nextGameCount = gameState.gamesPlayed + 1;
-                                      // Show interstitial on every 3rd game (3, 6, 9, 12...)
-                                      final bool showAd = nextGameCount % 3 == 0;
+                                      // Show interstitial before starting games 3, 6, 9, ...
+                                      final bool showAd = nextGameCount % 3 == 2;
 
                                       if (showAd) {
                                         InterstitialAdManager.showAd(

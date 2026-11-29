@@ -291,12 +291,16 @@ class GameController extends AutoDisposeNotifier<GameState> {
     _checkForGameOver(state.board, state.pieces);
   }
 
-  Future<void> startNewGame() async {
+  // Starts a new game. Set countAsNewGame to true (default) for a new game
+  // triggered by the player (pause menu). Pass false for the very first game
+  // launched from GamePage.initState so that it does NOT advance the interstitial
+  // counter.
+  Future<void> startNewGame({bool countAsNewGame = true}) async {
     await SaveGameService.clearSave();
     final level = await _calculateDifficultyLevel();
     final newState = _createBoardForLevel(level).copyWith(
       turnId: state.turnId + 1,
-      gamesPlayed: state.gamesPlayed,
+      gamesPlayed: countAsNewGame ? state.gamesPlayed + 1 : state.gamesPlayed,
     );
     state = newState;
   }
@@ -378,12 +382,27 @@ class GameController extends AutoDisposeNotifier<GameState> {
 
     final bool wasInRescue = state.isOutOfMoves;
     final pointsToKeep = state.lastSurprisePoints;
+
+    // Restore board, pieces and score from the snapshot, but keep the CURRENT
+    // bonus counters. The player already consumed the bonus before pressing
+    // Undo, and Undo must NOT refund any bonus.
     GameState restoredState = state.previousState!;
     if (pointsToKeep > 0) {
       restoredState = restoredState.copyWith(score: restoredState.score + pointsToKeep);
     }
 
-    restoredState = restoredState.copyWith(freeUndos: newFree, adUndos: newAd);
+    restoredState = restoredState.copyWith(
+      freeSurprises: state.freeSurprises,
+      freeHammers: state.freeHammers,
+      freeShuffles: state.freeShuffles,
+      freeHints: state.freeHints,
+      freeUndos: newFree,
+      adSurprises: state.adSurprises,
+      adHammers: state.adHammers,
+      adShuffles: state.adShuffles,
+      adHints: state.adHints,
+      adUndos: newAd,
+    );
 
     state = restoredState.copyWith(clearHint: true, pulseGift: false, isOutOfMoves: false);
 

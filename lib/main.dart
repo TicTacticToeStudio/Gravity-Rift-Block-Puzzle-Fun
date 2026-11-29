@@ -6,6 +6,8 @@ import 'package:energy_blast/core/providers/locale_provider.dart';
 import 'package:energy_blast/core/providers/settings_provider.dart';
 import 'package:energy_blast/core/services/rewarded_ad_manager.dart';
 import 'package:energy_blast/core/services/interstitial_ad_manager.dart';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 
 import 'app.dart';
 
@@ -17,8 +19,10 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  RewardedAdManager.initialize();
-  InterstitialAdManager.loadAd(); // Initialize Interstitial Ad Manager
+  if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+    await RewardedAdManager.initialize();
+    InterstitialAdManager.loadAd();
+  }
 
   final prefs = await SharedPreferences.getInstance();
 
