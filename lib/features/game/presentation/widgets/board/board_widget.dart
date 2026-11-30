@@ -129,441 +129,460 @@ class BoardWidget extends ConsumerWidget {
       }
     }
 
-    return Container(
-      padding: const EdgeInsets.all(AppConstants.paddingS),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppConstants.radiusL),
-        border: Border.all(
-          color: isDraggingOver ? AppColors.primary : AppColors.boardBorder,
-          width: 2,
-        ),
-        boxShadow: AppConstants.defaultShadow,
-      ),
-      clipBehavior: Clip.hardEdge,
-      child: Stack(
-        children: [
-          // 1. Background Grid
-          Column(
-            children: List.generate(board.height, (y) {
-              return Expanded(
-                child: Row(
-                  children: List.generate(board.width, (x) {
-                    return Expanded(
-                      child: Container(
-                        margin: EdgeInsets.all(cellSize * 0.05),
-                        decoration: BoxDecoration(
-                          color: AppColors.boardEmptyCell,
-                          borderRadius: BorderRadius.circular(AppConstants.radiusS),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              );
-            }),
-          ),
-
-          // 2. Gradient Auras around the lines (always visible)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Align(
-                alignment: Alignment.center,
-                child: SizedBox(
-                  width: auraWidth,
-                  height: double.infinity,
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [
-                          Colors.transparent,
-                          Color(0x303D5AFE),
-                          Color(0x303D5AFE),
-                          Colors.transparent,
-                        ],
-                        stops: [0.0, 0.35, 0.65, 1.0],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+    // Wrap the board in an outer Stack to allow the Hammer overlay
+    // to cover the entire board including its outer border/padding.
+    return Stack(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(AppConstants.paddingS),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppConstants.radiusL),
+            border: Border.all(
+              color: isDraggingOver ? AppColors.primary : AppColors.boardBorder,
+              width: 2,
             ),
+            boxShadow: AppConstants.defaultShadow,
           ),
-
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Align(
-                alignment: Alignment.center,
-                child: SizedBox(
-                  width: double.infinity,
-                  height: auraWidth,
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Color(0x303D5AFE),
-                          Color(0x303D5AFE),
-                          Colors.transparent,
-                        ],
-                        stops: [0.0, 0.35, 0.65, 1.0],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // 3. Gravity Crosshair Lines (Base)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Align(
-                alignment: Alignment.center,
-                child: SizedBox(
-                  width: lineThickness,
-                  height: double.infinity,
-                  child: ShaderMask(
-                    shaderCallback: (Rect bounds) => const LinearGradient(
-                      begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                      colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
-                      stops: [0.0, 0.15, 0.85, 1.0],
-                    ).createShader(bounds),
-                    blendMode: BlendMode.dstIn,
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.centerLeft, end: Alignment.centerRight,
-                          colors: [Colors.transparent, Color(0x803D5AFE), Color(0xFF0A0815), Color(0x803D5AFE), Colors.transparent],
-                          stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Align(
-                alignment: Alignment.center,
-                child: SizedBox(
-                  width: double.infinity,
-                  height: lineThickness,
-                  child: ShaderMask(
-                    shaderCallback: (Rect bounds) => const LinearGradient(
-                      begin: Alignment.centerLeft, end: Alignment.centerRight,
-                      colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
-                      stops: [0.0, 0.15, 0.85, 1.0],
-                    ).createShader(bounds),
-                    blendMode: BlendMode.dstIn,
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                          colors: [Colors.transparent, Color(0x803D5AFE), Color(0xFF0A0815), Color(0x803D5AFE), Colors.transparent],
-                          stops: [0.0, 0.25, 0.5, 0.75, 1.0],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // 4. Active Rift Effects (Lightning + Bright Glow)
-          if (isVerticalRiftActive)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Align(
-                  alignment: Alignment.center,
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.0, end: 1.0),
-                    duration: const Duration(milliseconds: 1200),
-                    builder: (context, t, child) {
-                      double pulse = (1.0 - t) * (0.5 + 0.5 * cos(t * pi * 6));
-                      return Opacity(
-                        opacity: pulse.clamp(0.0, 1.0),
-                        child: SizedBox(
-                          width: lineThickness * 3,
-                          height: double.infinity,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Container(
-                                width: lineThickness * 1.5,
-                                decoration: BoxDecoration(
-                                  color: Colors.black,
-                                  border: Border.all(color: Colors.white, width: 2),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.cyanAccent,
-                                      blurRadius: 50 * pulse,
-                                      spreadRadius: 20 * pulse,
-                                    )
-                                  ],
-                                ),
-                              ),
-                              CustomPaint(
-                                painter: LightningPainter(isVertical: true, pulse: pulse),
-                              ),
-                            ],
+          clipBehavior: Clip.hardEdge,
+          child: Stack(
+            children: [
+              // 1. Background Grid
+              Column(
+                children: List.generate(board.height, (y) {
+                  return Expanded(
+                    child: Row(
+                      children: List.generate(board.width, (x) {
+                        return Expanded(
+                          child: Container(
+                            margin: EdgeInsets.all(cellSize * 0.05),
+                            decoration: BoxDecoration(
+                              color: AppColors.boardEmptyCell,
+                              borderRadius: BorderRadius.circular(AppConstants.radiusS),
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+                        );
+                      }),
+                    ),
+                  );
+                }),
               ),
-            ),
 
-          if (isHorizontalRiftActive)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Align(
-                  alignment: Alignment.center,
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.0, end: 1.0),
-                    duration: const Duration(milliseconds: 1200),
-                    builder: (context, t, child) {
-                      double pulse = (1.0 - t) * (0.5 + 0.5 * cos(t * pi * 6));
-                      return Opacity(
-                        opacity: pulse.clamp(0.0, 1.0),
-                        child: SizedBox(
-                          width: double.infinity,
-                          height: lineThickness * 3,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Container(
-                                height: lineThickness * 1.5,
-                                decoration: BoxDecoration(
-                                  color: Colors.black,
-                                  border: Border.all(color: Colors.white, width: 2),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.cyanAccent,
-                                      blurRadius: 50 * pulse,
-                                      spreadRadius: 20 * pulse,
-                                    )
-                                  ],
-                                ),
-                              ),
-                              CustomPaint(
-                                painter: LightningPainter(isVertical: false, pulse: pulse),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-
-          // 5. Laser Sparks
-          ...gameState.clearingRows.map((y) {
-            return Positioned(
-              left: 0, right: 0, top: y * cellSize, height: cellSize,
-              child: IgnorePointer(
-                child: TweenAnimationBuilder<double>(
-                  key: ValueKey('row_$y'),
-                  tween: Tween(begin: 0.0, end: 1.0),
-                  duration: const Duration(milliseconds: 1200),
-                  curve: Curves.linear,
-                  builder: (context, t, child) {
-                    return CustomPaint(
-                      size: Size(board.width * cellSize, cellSize),
-                      painter: RowSparkPainter(t: t, cellSize: cellSize, width: board.width, seed: y.toDouble()),
-                    );
-                  },
-                ),
-              ),
-            );
-          }),
-
-          ...gameState.clearingCols.map((x) {
-            return Positioned(
-              left: x * cellSize, top: 0, width: cellSize, height: board.height * cellSize,
-              child: IgnorePointer(
-                child: TweenAnimationBuilder<double>(
-                  key: ValueKey('col_$x'),
-                  tween: Tween(begin: 0.0, end: 1.0),
-                  duration: const Duration(milliseconds: 1200),
-                  curve: Curves.linear,
-                  builder: (context, t, child) {
-                    return CustomPaint(
-                      size: Size(cellSize, board.height * cellSize),
-                      painter: ColSparkPainter(t: t, cellSize: cellSize, height: board.height, seed: x.toDouble() + 10),
-                    );
-                  },
-                ),
-              ),
-            );
-          }),
-
-          // 6. Animated Crystals
-          ...animatedCells,
-
-          // 6.5. FLOATING SCORE NUMBERS
-          if (gameState.clearingCellPoints.isNotEmpty)
-            ...gameState.clearingCellPoints.entries.map((entry) {
-              final parts = entry.key.split('_');
-              final x = int.parse(parts[0]);
-              final y = int.parse(parts[1]);
-              final points = entry.value;
-
-              final cell = board.getCell(x, y);
-              final blockColor = _getColor(cell.type);
-
-              double dirX = 0;
-              double dirY = 0;
-
-              final bool isInRow = gameState.clearingRows.contains(y);
-              final bool isInCol = gameState.clearingCols.contains(x);
-
-              if (isInRow) {
-                if (y < 3.5) {
-                  dirY = 1.0;
-                } else if (y > 3.5) {
-                  dirY = -1.0;
-                }
-              } else if (isInCol) {
-                if (x < 3.5) {
-                  dirX = 1.0;
-                } else if (x > 3.5) {
-                  dirX = -1.0;
-                }
-              }
-
-              return Positioned(
-                left: x * cellSize,
-                top: y * cellSize,
-                width: cellSize,
-                height: cellSize,
+              // 2. Gradient Auras around the lines (always visible)
+              Positioned.fill(
                 child: IgnorePointer(
-                  child: TweenAnimationBuilder<double>(
-                    key: ValueKey('score_${entry.key}'),
-                    tween: Tween(begin: 0.0, end: 1.0),
-                    duration: const Duration(milliseconds: 1200),
-                    curve: Curves.easeOutQuad,
-                    builder: (context, t, child) {
-                      final travelDistance = cellSize * 1.5 * t;
-                      final offsetX = dirX * travelDistance;
-                      final offsetY = dirY * travelDistance;
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: auraWidth,
+                      height: double.infinity,
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Colors.transparent,
+                              Color(0x303D5AFE),
+                              Color(0x303D5AFE),
+                              Colors.transparent,
+                            ],
+                            stops: [0.0, 0.35, 0.65, 1.0],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
 
-                      final opacity = t < 0.7 ? 1.0 : (1.0 - t) / 0.3;
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: auraWidth,
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Color(0x303D5AFE),
+                              Color(0x303D5AFE),
+                              Colors.transparent,
+                            ],
+                            stops: [0.0, 0.35, 0.65, 1.0],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
 
-                      return Transform.translate(
-                        offset: Offset(offsetX, offsetY),
-                        child: Center(
-                          child: Opacity(
-                            opacity: opacity.clamp(0.0, 1.0),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
+              // 3. Gravity Crosshair Lines (Base)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: lineThickness,
+                      height: double.infinity,
+                      child: ShaderMask(
+                        shaderCallback: (Rect bounds) => const LinearGradient(
+                          begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
+                          stops: [0.0, 0.15, 0.85, 1.0],
+                        ).createShader(bounds),
+                        blendMode: BlendMode.dstIn,
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.centerLeft, end: Alignment.centerRight,
+                              colors: [Colors.transparent, Color(0x803D5AFE), Color(0xFF0A0815), Color(0x803D5AFE), Colors.transparent],
+                              stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: lineThickness,
+                      child: ShaderMask(
+                        shaderCallback: (Rect bounds) => const LinearGradient(
+                          begin: Alignment.centerLeft, end: Alignment.centerRight,
+                          colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
+                          stops: [0.0, 0.15, 0.85, 1.0],
+                        ).createShader(bounds),
+                        blendMode: BlendMode.dstIn,
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                              colors: [Colors.transparent, Color(0x803D5AFE), Color(0xFF0A0815), Color(0x803D5AFE), Colors.transparent],
+                              stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // 4. Active Rift Effects (Lightning + Bright Glow)
+              if (isVerticalRiftActive)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0.0, end: 1.0),
+                        duration: const Duration(milliseconds: 1200),
+                        builder: (context, t, child) {
+                          double pulse = (1.0 - t) * (0.5 + 0.5 * cos(t * pi * 6));
+                          return Opacity(
+                            opacity: pulse.clamp(0.0, 1.0),
+                            child: SizedBox(
+                              width: lineThickness * 3,
+                              height: double.infinity,
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
-                                  Text(
-                                    '+$points',
-                                    style: TextStyle(
-                                      fontSize: cellSize * 0.42,
-                                      fontWeight: FontWeight.w900,
-                                      foreground: Paint()
-                                        ..style = PaintingStyle.stroke
-                                        ..strokeWidth = 3.5
-                                        ..color = Colors.white,
-                                    ),
-                                  ),
-                                  Text(
-                                    '+$points',
-                                    style: TextStyle(
-                                      fontSize: cellSize * 0.42,
-                                      fontWeight: FontWeight.w900,
-                                      color: blockColor,
-                                      shadows: [
-                                        const Shadow(color: Colors.black45, blurRadius: 2, offset: Offset(0, 1)),
-                                        Shadow(color: blockColor, blurRadius: 10),
+                                  Container(
+                                    width: lineThickness * 1.5,
+                                    decoration: BoxDecoration(
+                                      color: Colors.black,
+                                      border: Border.all(color: Colors.white, width: 2),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.cyanAccent,
+                                          blurRadius: 50 * pulse,
+                                          spreadRadius: 20 * pulse,
+                                        )
                                       ],
                                     ),
+                                  ),
+                                  CustomPaint(
+                                    painter: LightningPainter(isVertical: true, pulse: pulse),
                                   ),
                                 ],
                               ),
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              );
-            }),
-
-          // 7. HINT OVERLAY
-          ...hintWidgets,
-
-          // 8. HAMMER MISS RIPPLES
-          ...gameState.activeHammerMisses.map((miss) {
-            return Positioned(
-              left: miss.position.dx * cellSize,
-              top: miss.position.dy * cellSize,
-              width: cellSize,
-              height: cellSize,
-              child: IgnorePointer(
-                child: TweenAnimationBuilder<double>(
-                  key: ValueKey(miss.id),
-                  tween: Tween(begin: 1.0, end: 0.0),
-                  duration: const Duration(milliseconds: 200),
-                  builder: (context, value, child) {
-                    return Center(
-                      child: Container(
-                        width: cellSize * 0.8 * (1.2 - value),
-                        height: cellSize * 0.8 * (1.2 - value),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: value),
-                            width: 2,
-                          ),
-                          color: Colors.white.withValues(alpha: value * 0.2),
-                        ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
-              ),
-            );
-          }),
-
-          // 9. HAMMER OVERLAY
-          if (gameState.isHammerActive)
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: (details) {
-                  final x = (details.localPosition.dx / cellSize).floor().clamp(0, board.width - 1);
-                  final y = (details.localPosition.dy / cellSize).floor().clamp(0, board.height - 1);
-                  ref.read(gameControllerProvider.notifier).useHammer(x, y);
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.redAccent.withValues(alpha: 0.15),
-                    border: Border.all(color: Colors.redAccent, width: 4),
-                    borderRadius: BorderRadius.circular(AppConstants.radiusL),
+                    ),
                   ),
+                ),
+
+              if (isHorizontalRiftActive)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0.0, end: 1.0),
+                        duration: const Duration(milliseconds: 1200),
+                        builder: (context, t, child) {
+                          double pulse = (1.0 - t) * (0.5 + 0.5 * cos(t * pi * 6));
+                          return Opacity(
+                            opacity: pulse.clamp(0.0, 1.0),
+                            child: SizedBox(
+                              width: double.infinity,
+                              height: lineThickness * 3,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Container(
+                                    height: lineThickness * 1.5,
+                                    decoration: BoxDecoration(
+                                      color: Colors.black,
+                                      border: Border.all(color: Colors.white, width: 2),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.cyanAccent,
+                                          blurRadius: 50 * pulse,
+                                          spreadRadius: 20 * pulse,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  CustomPaint(
+                                    painter: LightningPainter(isVertical: false, pulse: pulse),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+
+              // 5. Laser Sparks
+              ...gameState.clearingRows.map((y) {
+                return Positioned(
+                  left: 0, right: 0, top: y * cellSize, height: cellSize,
+                  child: IgnorePointer(
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey('row_$y'),
+                      tween: Tween(begin: 0.0, end: 1.0),
+                      duration: const Duration(milliseconds: 1200),
+                      curve: Curves.linear,
+                      builder: (context, t, child) {
+                        return CustomPaint(
+                          size: Size(board.width * cellSize, cellSize),
+                          painter: RowSparkPainter(t: t, cellSize: cellSize, width: board.width, seed: y.toDouble()),
+                        );
+                      },
+                    ),
+                  ),
+                );
+              }),
+
+              ...gameState.clearingCols.map((x) {
+                return Positioned(
+                  left: x * cellSize, top: 0, width: cellSize, height: board.height * cellSize,
+                  child: IgnorePointer(
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey('col_$x'),
+                      tween: Tween(begin: 0.0, end: 1.0),
+                      duration: const Duration(milliseconds: 1200),
+                      curve: Curves.linear,
+                      builder: (context, t, child) {
+                        return CustomPaint(
+                          size: Size(cellSize, board.height * cellSize),
+                          painter: ColSparkPainter(t: t, cellSize: cellSize, height: board.height, seed: x.toDouble() + 10),
+                        );
+                      },
+                    ),
+                  ),
+                );
+              }),
+
+              // 6. Animated Crystals
+              ...animatedCells,
+
+              // 6.5. FLOATING SCORE NUMBERS
+              if (gameState.clearingCellPoints.isNotEmpty)
+                ...gameState.clearingCellPoints.entries.map((entry) {
+                  final parts = entry.key.split('_');
+                  final x = int.parse(parts[0]);
+                  final y = int.parse(parts[1]);
+                  final points = entry.value;
+
+                  final cell = board.getCell(x, y);
+                  final blockColor = _getColor(cell.type);
+
+                  double dirX = 0;
+                  double dirY = 0;
+
+                  final bool isInRow = gameState.clearingRows.contains(y);
+                  final bool isInCol = gameState.clearingCols.contains(x);
+
+                  if (isInRow) {
+                    if (y < 3.5) {
+                      dirY = 1.0;
+                    } else if (y > 3.5) {
+                      dirY = -1.0;
+                    }
+                  } else if (isInCol) {
+                    if (x < 3.5) {
+                      dirX = 1.0;
+                    } else if (x > 3.5) {
+                      dirX = -1.0;
+                    }
+                  }
+
+                  return Positioned(
+                    left: x * cellSize,
+                    top: y * cellSize,
+                    width: cellSize,
+                    height: cellSize,
+                    child: IgnorePointer(
+                      child: TweenAnimationBuilder<double>(
+                        key: ValueKey('score_${entry.key}'),
+                        tween: Tween(begin: 0.0, end: 1.0),
+                        duration: const Duration(milliseconds: 1200),
+                        curve: Curves.easeOutQuad,
+                        builder: (context, t, child) {
+                          final travelDistance = cellSize * 1.5 * t;
+                          final offsetX = dirX * travelDistance;
+                          final offsetY = dirY * travelDistance;
+
+                          final opacity = t < 0.7 ? 1.0 : (1.0 - t) / 0.3;
+
+                          return Transform.translate(
+                            offset: Offset(offsetX, offsetY),
+                            child: Center(
+                              child: Opacity(
+                                opacity: opacity.clamp(0.0, 1.0),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Text(
+                                        '+$points',
+                                        style: TextStyle(
+                                          fontSize: cellSize * 0.42,
+                                          fontWeight: FontWeight.w900,
+                                          foreground: Paint()
+                                            ..style = PaintingStyle.stroke
+                                            ..strokeWidth = 3.5
+                                            ..color = Colors.white,
+                                        ),
+                                      ),
+                                      Text(
+                                        '+$points',
+                                        style: TextStyle(
+                                          fontSize: cellSize * 0.42,
+                                          fontWeight: FontWeight.w900,
+                                          color: blockColor,
+                                          shadows: [
+                                            const Shadow(color: Colors.black45, blurRadius: 2, offset: Offset(0, 1)),
+                                            Shadow(color: blockColor, blurRadius: 10),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  );
+                }),
+
+              // 7. HINT OVERLAY
+              ...hintWidgets,
+
+              // 8. HAMMER MISS RIPPLES
+              ...gameState.activeHammerMisses.map((miss) {
+                return Positioned(
+                  left: miss.position.dx * cellSize,
+                  top: miss.position.dy * cellSize,
+                  width: cellSize,
+                  height: cellSize,
+                  child: IgnorePointer(
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey(miss.id),
+                      tween: Tween(begin: 1.0, end: 0.0),
+                      duration: const Duration(milliseconds: 200),
+                      builder: (context, value, child) {
+                        return Center(
+                          child: Container(
+                            width: cellSize * 0.8 * (1.2 - value),
+                            height: cellSize * 0.8 * (1.2 - value),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: value),
+                                width: 2,
+                              ),
+                              color: Colors.white.withValues(alpha: value * 0.2),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+
+        // 9. HAMMER OVERLAY
+        // Placed outside the padded container so the red border aligns perfectly
+        // with the outer board border.
+        if (gameState.isHammerActive)
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (details) {
+                // Compensate for the outer padding and border width to map
+                // taps to the inner grid coordinates correctly.
+                final borderPadding = AppConstants.paddingS + 2.0;
+                final dx = details.localPosition.dx - borderPadding;
+                final dy = details.localPosition.dy - borderPadding;
+
+                // Ignore taps on the empty padding area
+                if (dx < 0 || dy < 0 || dx > board.width * cellSize || dy > board.height * cellSize) {
+                  return;
+                }
+
+                final x = (dx / cellSize).floor().clamp(0, board.width - 1);
+                final y = (dy / cellSize).floor().clamp(0, board.height - 1);
+                ref.read(gameControllerProvider.notifier).useHammer(x, y);
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.redAccent.withValues(alpha: 0.15),
+                  border: Border.all(color: Colors.redAccent, width: 4),
+                  borderRadius: BorderRadius.circular(AppConstants.radiusL),
                 ),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
@@ -704,7 +723,6 @@ class RowSparkPainter extends CustomPainter {
     canvas.drawCircle(pos, 6, sparkPaint);
     canvas.drawCircle(pos, 3, Paint()..color = Colors.white);
 
-    // INCREASED PARTICLES FROM 150 TO 350
     for (int i = 0; i < 350; i++) {
       double r1 = _rand(seed + i * 1.5);
       double r2 = _rand(seed + i * 2.3);
@@ -826,7 +844,6 @@ class ColSparkPainter extends CustomPainter {
     canvas.drawCircle(pos, 6, sparkPaint);
     canvas.drawCircle(pos, 3, Paint()..color = Colors.white);
 
-    // INCREASED PARTICLES FROM 150 TO 350
     for (int i = 0; i < 350; i++) {
       double r1 = _rand(seed + i * 1.5);
       double r2 = _rand(seed + i * 2.3);

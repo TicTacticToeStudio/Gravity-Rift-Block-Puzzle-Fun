@@ -5,11 +5,16 @@ class RewardedAdManager {
   static RewardedAd? _rewardedAd;
   static bool _isLoading = false;
 
-  // Initializes the Mobile Ads SDK and preloads the first rewarded ad.
-  // Must be awaited in main() so that any ad loaded afterwards is guaranteed
-  // to have a fully initialized SDK behind it.
+  // Official Google Test Ad Unit ID for Android Rewarded Ads.
+  static const String _testAdUnitId = 'ca-app-pub-3940256099942544/5224354917';
+
+  // TODO: Replace with your REAL AdMob Rewarded Unit ID.
+  static const String _realAdUnitId = 'ca-app-pub-5744404739240380/3078671939';
+
+  // Initializes the manager and preloads the first rewarded ad.
+  // The Mobile Ads SDK itself is initialized in main() so that RequestConfiguration
+  // (test device IDs) is applied before any ads are loaded.
   static Future<void> initialize() async {
-    await MobileAds.instance.initialize();
     loadAd();
   }
 
@@ -17,10 +22,11 @@ class RewardedAdManager {
     if (_rewardedAd != null || _isLoading) return;
     _isLoading = true;
 
+    // Use test ads in debug mode, real ads in release mode.
+    final adUnitId = kDebugMode ? _testAdUnitId : _realAdUnitId;
+
     RewardedAd.load(
-      // Official Google Test Ad Unit ID for Android Rewarded Ads.
-      // TODO: replace with the production ad unit ID before publishing.
-      adUnitId: 'ca-app-pub-3940256099942544/5224354917',
+      adUnitId: adUnitId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {

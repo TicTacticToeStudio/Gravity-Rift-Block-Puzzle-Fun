@@ -8,7 +8,6 @@
             android:name="${applicationName}"
             android:icon="@mipmap/launcher_icon">
 
-        <!-- TODO: Replace with your REAL AdMob App ID before publishing to Google Play! -->
         <meta-data
                 android:name="com.google.android.gms.ads.APPLICATION_ID"
                 android:value="ca-app-pub-5744404739240380~1780680947"/>

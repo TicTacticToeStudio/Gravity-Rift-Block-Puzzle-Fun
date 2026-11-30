@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class AdBannerWidget extends StatefulWidget {
@@ -12,6 +13,12 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
   BannerAd? _bannerAd;
   bool _isLoaded = false;
 
+  // Official Google Test Ad Unit ID for Android Banner Ads.
+  static const String _testAdUnitId = 'ca-app-pub-3940256099942544/6300978111';
+
+  // TODO: Replace with your REAL AdMob Banner Unit ID.
+  static const String _realAdUnitId = 'ca-app-pub-5744404739240380/1490258093';
+
   @override
   void initState() {
     super.initState();
@@ -19,9 +26,11 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
   }
 
   void _loadAd() {
+    // Use test ads in debug mode, real ads in release mode.
+    final adUnitId = kDebugMode ? _testAdUnitId : _realAdUnitId;
+
     _bannerAd = BannerAd(
-      // Test Ad Unit ID for Android
-      adUnitId: 'ca-app-pub-3940256099942544/6300978111',
+      adUnitId: adUnitId,
       size: AdSize.banner,
       request: const AdRequest(),
       listener: BannerAdListener(
