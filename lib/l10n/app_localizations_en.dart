@@ -111,11 +111,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openBonuses => 'OPEN BONUSES';
 
   @override
-  String get endSession => 'ВЫЙТИ ИЗ ИГРЫ';
+  String get endSession => 'EXIT GAME';
 
   @override
-  String get sessionEnded =>
-      'Больше нет места для блоков или оставшихся бонусов';
+  String get sessionEnded => 'No more space for blocks or remaining bonuses';
 
   @override
   String get startNewGame => 'START NEW GAME';

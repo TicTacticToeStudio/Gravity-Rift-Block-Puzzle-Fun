@@ -42,9 +42,9 @@
   "sessionEnded": "Plus de place pour les blocs ou les bonus restants",
   "startNewGame": "COMMENCER UNE NOUVELLE PARTIE",
   "outOfSpace": "FIN DE PARTIE",
-  "hexGameTitle": "Tic-tac-toe hexagonal : amusement et stratégie",
-  "hexGameDesc": "Tic-tac-toe hexagonal. Jouez hors ligne contre un bot ou un ami. Analyse de partie. Tournois.",
-  "tttGameTitle": "Tic-tac-toe : Fun & Strategy",
+  "hexGameTitle": "Morpion hexagonal : amusement et stratégie",
+  "hexGameDesc": "Morpion hexagonal. Jouez hors ligne contre un bot ou un ami. Analyse de partie. Tournois.",
+  "tttGameTitle": "Morpion : amusement et stratégie",
   "tttGameDesc": "Contre un bot ou un ami, analyse approfondie, gameplay adaptatif. Tic-tac-toe — mais tactique.",
   "comingSoonTitle": "Bientôt disponible",
   "comingSoonDesc": "Restez à l'écoute pour notre prochain casse-tête !",
@@ -86,7 +86,7 @@
       "amount": { "type": "int" }
     }
   },
-  "crossMultiplier": "CROSS x10 !",
+  "crossMultiplier": "CROIX x10 !",
   "comboMultiplier": "COMBO x{level} !",
   "@comboMultiplier": {
     "placeholders": {

@@ -69,7 +69,7 @@
   "bonusHammer": "Молоток",
   "bonusNewBlocks": "Нові блоки",
   "bonusHint": "Підказка",
-  "useBonus": "ВИКОРИСТАТИ ({count})",
+  "useBonus": "ВИКОР. ({count})",
   "@useBonus": {
     "placeholders": {
       "count": { "type": "int" }
@@ -79,14 +79,14 @@
   "limitLabel": "ЛІМІТ",
   "adUnavailableBonus": "Реклама недоступна. Ось ваш бонус!",
   "noMovesFound": "Більше немає доступних ходів!",
-  "perfectClear": "ІДЕАЛЬНЕ ПРОХОДЖЕННЯ!",
+  "perfectClear": "ПОВНЕ ОЧИЩЕННЯ!",
   "missLabel": "ПРОМАХ +{amount}",
   "@missLabel": {
     "placeholders": {
       "amount": { "type": "int" }
     }
   },
-  "crossMultiplier": "КРОС x10!",
+  "crossMultiplier": "ХРЕСТ x10!",
   "comboMultiplier": "КОМБО x{level}!",
   "@comboMultiplier": {
     "placeholders": {

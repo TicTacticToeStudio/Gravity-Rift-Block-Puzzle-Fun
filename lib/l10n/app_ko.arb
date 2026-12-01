@@ -2,7 +2,7 @@
   "@@locale": "ko",
   "appTitle": "Gravity Rift: Block Puzzle Fun",
   "scoreLabel": "점수",
-  "gameOverTitle": "멋진 게임이었습니다!",
+  "gameOverTitle": "좋은 게임이었어요!",
   "gameOverBody": "새로운 블록을 놓을 공간이 더 이상 없습니다.",
   "yourScore": "당신의 점수: {score}",
   "@yourScore": {

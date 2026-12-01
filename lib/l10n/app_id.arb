@@ -41,7 +41,7 @@
   "endSession": "KELUAR DARI GAME",
   "sessionEnded": "Tidak ada ruang lagi untuk balok atau bonus tersisa",
   "startNewGame": "MULAI PERMAINAN BARU",
-  "outOfSpace": "GAME OVER",
+  "outOfSpace": "PERMAINAN SELESAI",
   "hexGameTitle": "Hex Tic Tac Toe: Seru & Strategis",
   "hexGameDesc": "Hex Tic Tac Toe. Mainkan secara offline melawan Bot atau teman. Analisis permainan. Turnamen.",
   "tttGameTitle": "Tic Tac Toe: Seru & Strategi",
@@ -86,7 +86,7 @@
       "amount": { "type": "int" }
     }
   },
-  "crossMultiplier": "CROSS x10!",
+  "crossMultiplier": "SILANG x10!",
   "comboMultiplier": "COMBO x{level}!",
   "@comboMultiplier": {
     "placeholders": {

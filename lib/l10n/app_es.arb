@@ -42,8 +42,8 @@
   "sessionEnded": "No queda espacio para bloques ni bonificaciones",
   "startNewGame": "EMPEZAR NUEVA PARTIDA",
   "outOfSpace": "FIN DE LA PARTIDA",
-  "hexGameTitle": "Tic-tac-toe hexagonal: diversión y estrategia",
-  "hexGameDesc": "Tic-tac-toe hexagonal. Juega sin conexión contra un bot o un amigo. Análisis de la partida. Torneos.",
+  "hexGameTitle": "Tres en raya hexagonal: diversión y estrategia",
+  "hexGameDesc": "Tres en raya hexagonal. Juega sin conexión contra un bot o un amigo. Análisis de la partida. Torneos.",
   "tttGameTitle": "Tres en raya: diversión y estrategia",
   "tttGameDesc": "Contra el bot o un amigo, análisis en profundidad, jugabilidad adaptativa. Tres en raya, pero táctico.",
   "comingSoonTitle": "Próximamente",
@@ -79,7 +79,7 @@
   "limitLabel": "LÍMITE",
   "adUnavailableBonus": "Anuncio no disponible. ¡Aquí tienes tu bonificación!",
   "noMovesFound": "¡No quedan movimientos disponibles!",
-  "perfectClear": "¡PURGA PERFECTA!",
+  "perfectClear": "¡LIMPIEZA PERFECTA!",
   "missLabel": "FALLO +{amount}",
   "@missLabel": {
     "placeholders": {

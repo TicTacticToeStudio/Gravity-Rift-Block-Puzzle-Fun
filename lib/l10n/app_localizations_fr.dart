@@ -125,14 +125,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get outOfSpace => 'FIN DE PARTIE';
 
   @override
-  String get hexGameTitle => 'Tic-tac-toe hexagonal : amusement et stratégie';
+  String get hexGameTitle => 'Morpion hexagonal : amusement et stratégie';
 
   @override
   String get hexGameDesc =>
-      'Tic-tac-toe hexagonal. Jouez hors ligne contre un bot ou un ami. Analyse de partie. Tournois.';
+      'Morpion hexagonal. Jouez hors ligne contre un bot ou un ami. Analyse de partie. Tournois.';
 
   @override
-  String get tttGameTitle => 'Tic-tac-toe : Fun & Strategy';
+  String get tttGameTitle => 'Morpion : amusement et stratégie';
 
   @override
   String get tttGameDesc =>
@@ -223,7 +223,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get crossMultiplier => 'CROSS x10 !';
+  String get crossMultiplier => 'CROIX x10 !';
 
   @override
   String comboMultiplier(int level) {

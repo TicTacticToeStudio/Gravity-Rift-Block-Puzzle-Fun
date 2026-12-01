@@ -110,7 +110,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wir haben einen Rettungsbonus für dich vorbereitet. Nutze einen Bonus, um weiterzuspielen.';
 
   @override
-  String get openBonuses => 'BONUSSE ÖFFNEN';
+  String get openBonuses => 'BONUSSE ANZEIGEN';
 
   @override
   String get endSession => 'SPIEL VERLASSEN';
@@ -215,7 +215,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noMovesFound => 'Keine verfügbaren Züge mehr!';
 
   @override
-  String get perfectClear => 'PERFEKT GELÖST!';
+  String get perfectClear => 'PERFEKT GERÄUMT!';
 
   @override
   String missLabel(int amount) {

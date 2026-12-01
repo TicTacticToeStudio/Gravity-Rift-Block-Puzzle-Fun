@@ -15,7 +15,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get scoreLabel => '점수';
 
   @override
-  String get gameOverTitle => '멋진 게임이었습니다!';
+  String get gameOverTitle => '좋은 게임이었어요!';
 
   @override
   String get gameOverBody => '새로운 블록을 놓을 공간이 더 이상 없습니다.';

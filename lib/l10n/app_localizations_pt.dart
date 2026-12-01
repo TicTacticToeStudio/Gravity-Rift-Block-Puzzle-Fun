@@ -117,7 +117,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sessionEnded =>
-      'Não há mais espaço para blocos ou bônus restantes';
+      'Não há mais espaço para blocos ou bónus restantes';
 
   @override
   String get startNewGame => 'INICIAR NOVO JOGO';
@@ -126,18 +126,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get outOfSpace => 'FIM DO JOGO';
 
   @override
-  String get hexGameTitle => 'Jogo da Velha Hexagonal: Diversão e Estratégia';
+  String get hexGameTitle => 'Jogo do Galo Hexagonal: Diversão e Estratégia';
 
   @override
   String get hexGameDesc =>
-      'Jogo da Velha Hexagonal. Joga offline contra um bot ou um amigo. Análise do jogo. Torneios.';
+      'Jogo do Galo Hexagonal. Joga offline contra um bot ou um amigo. Análise do jogo. Torneios.';
 
   @override
-  String get tttGameTitle => 'Jogo da Velha: Diversão e Estratégia';
+  String get tttGameTitle => 'Jogo do Galo: Diversão e Estratégia';
 
   @override
   String get tttGameDesc =>
-      'Bot ou amigo, análise aprofundada, jogabilidade adaptativa. Jogo da Velha — mas tático.';
+      'Bot ou amigo, análise aprofundada, jogabilidade adaptativa. Jogo do Galo — mas tático.';
 
   @override
   String get comingSoonTitle => 'Em breve';

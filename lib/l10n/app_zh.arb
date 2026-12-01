@@ -79,7 +79,7 @@
   "limitLabel": "限制",
   "adUnavailableBonus": "广告不可用。这是你的奖励！",
   "noMovesFound": "没有可用的移动了！",
-  "perfectClear": "完美通关！",
+  "perfectClear": "完美消除!",
   "missLabel": "失误 +{amount}",
   "@missLabel": {
     "placeholders": {

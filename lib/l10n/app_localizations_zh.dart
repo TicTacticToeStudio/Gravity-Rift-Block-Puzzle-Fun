@@ -207,7 +207,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noMovesFound => '没有可用的移动了！';
 
   @override
-  String get perfectClear => '完美通关！';
+  String get perfectClear => '完美消除!';
 
   @override
   String missLabel(int amount) {

@@ -123,7 +123,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get startNewGame => 'MULAI PERMAINAN BARU';
 
   @override
-  String get outOfSpace => 'GAME OVER';
+  String get outOfSpace => 'PERMAINAN SELESAI';
 
   @override
   String get hexGameTitle => 'Hex Tic Tac Toe: Seru & Strategis';
@@ -221,7 +221,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get crossMultiplier => 'CROSS x10!';
+  String get crossMultiplier => 'SILANG x10!';
 
   @override
   String comboMultiplier(int level) {

@@ -319,13 +319,13 @@ abstract class AppLocalizations {
   /// No description provided for @endSession.
   ///
   /// In en, this message translates to:
-  /// **'ВЫЙТИ ИЗ ИГРЫ'**
+  /// **'EXIT GAME'**
   String get endSession;
 
   /// No description provided for @sessionEnded.
   ///
   /// In en, this message translates to:
-  /// **'Больше нет места для блоков или оставшихся бонусов'**
+  /// **'No more space for blocks or remaining bonuses'**
   String get sessionEnded;
 
   /// No description provided for @startNewGame.

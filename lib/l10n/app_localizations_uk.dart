@@ -198,7 +198,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String useBonus(int count) {
-    return 'ВИКОРИСТАТИ ($count)';
+    return 'ВИКОР. ($count)';
   }
 
   @override
@@ -214,7 +214,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noMovesFound => 'Більше немає доступних ходів!';
 
   @override
-  String get perfectClear => 'ІДЕАЛЬНЕ ПРОХОДЖЕННЯ!';
+  String get perfectClear => 'ПОВНЕ ОЧИЩЕННЯ!';
 
   @override
   String missLabel(int amount) {
@@ -222,7 +222,7 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get crossMultiplier => 'КРОС x10!';
+  String get crossMultiplier => 'ХРЕСТ x10!';
 
   @override
   String comboMultiplier(int level) {

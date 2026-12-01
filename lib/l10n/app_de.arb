@@ -37,7 +37,7 @@
   "adUnavailableUndo": "Anzeige nicht verfügbar. Hier ist deine Rückgängig-Möglichkeit!",
   "outOfMovesTitle": "Keine Züge mehr!",
   "outOfMovesBody": "Wir haben einen Rettungsbonus für dich vorbereitet. Nutze einen Bonus, um weiterzuspielen.",
-  "openBonuses": "BONUSSE ÖFFNEN",
+  "openBonuses": "BONUSSE ANZEIGEN",
   "endSession": "SPIEL VERLASSEN",
   "sessionEnded": "Kein Platz mehr für Blöcke oder übrig gebliebene Boni",
   "startNewGame": "NEUES SPIEL STARTEN",
@@ -79,7 +79,7 @@
   "limitLabel": "LIMIT",
   "adUnavailableBonus": "Werbung nicht verfügbar. Hier ist dein Bonus!",
   "noMovesFound": "Keine verfügbaren Züge mehr!",
-  "perfectClear": "PERFEKT GELÖST!",
+  "perfectClear": "PERFEKT GERÄUMT!",
   "missLabel": "FEHLER +{amount}",
   "@missLabel": {
     "placeholders": {

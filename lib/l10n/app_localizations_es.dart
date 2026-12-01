@@ -125,11 +125,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get outOfSpace => 'FIN DE LA PARTIDA';
 
   @override
-  String get hexGameTitle => 'Tic-tac-toe hexagonal: diversión y estrategia';
+  String get hexGameTitle => 'Tres en raya hexagonal: diversión y estrategia';
 
   @override
   String get hexGameDesc =>
-      'Tic-tac-toe hexagonal. Juega sin conexión contra un bot o un amigo. Análisis de la partida. Torneos.';
+      'Tres en raya hexagonal. Juega sin conexión contra un bot o un amigo. Análisis de la partida. Torneos.';
 
   @override
   String get tttGameTitle => 'Tres en raya: diversión y estrategia';
@@ -214,7 +214,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noMovesFound => '¡No quedan movimientos disponibles!';
 
   @override
-  String get perfectClear => '¡PURGA PERFECTA!';
+  String get perfectClear => '¡LIMPIEZA PERFECTA!';
 
   @override
   String missLabel(int amount) {
