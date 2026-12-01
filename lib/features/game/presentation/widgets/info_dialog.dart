@@ -129,16 +129,22 @@ class InfoDialog extends ConsumerWidget {
     required String title,
     required VoidCallback onTap,
   }) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8.0),
-      leading: Icon(icon, color: AppColors.primary, size: 28),
-      title: AutoText.multiline(
-        title,
-        textAlign: TextAlign.left,
-        style: const TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w500),
+    // Wrap ListTile in a transparent Material so ink splashes are painted
+    // above the decorated Container (fixes "ListTile background color or
+    // ink splashes may be invisible" assertion).
+    return Material(
+      type: MaterialType.transparency,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8.0),
+        leading: Icon(icon, color: AppColors.primary, size: 28),
+        title: AutoText.multiline(
+          title,
+          textAlign: TextAlign.left,
+          style: const TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w500),
+        ),
+        trailing: const Icon(Icons.arrow_forward_ios, color: AppColors.textSecondary, size: 16),
+        onTap: onTap,
       ),
-      trailing: const Icon(Icons.arrow_forward_ios, color: AppColors.textSecondary, size: 16),
-      onTap: onTap,
     );
   }
 }

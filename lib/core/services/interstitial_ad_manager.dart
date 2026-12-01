@@ -9,7 +9,7 @@ class InterstitialAdManager {
   static const String _testAdUnitId = 'ca-app-pub-3940256099942544/1033173712';
 
   // TODO: Replace with your REAL AdMob Interstitial Unit ID.
-  static const String _realAdUnitId = 'ca-app-pub-ca-app-pub-5744404739240380/9930633702';
+  static const String _realAdUnitId = 'ca-app-pub-5744404739240380/9930633702';
 
   static void loadAd() {
     if (_interstitialAd != null || _isLoading) return;
